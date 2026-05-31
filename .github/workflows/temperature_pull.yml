@@ -1,0 +1,33 @@
+name: Rochester Temperature Pull
+
+on:
+  workflow_dispatch:
+
+jobs:
+  pull-temperature:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install requests pandas
+
+      - name: Run temperature pull
+        env:
+          NCEI_TOKEN: ${{ secrets.NCEI_TOKEN }}
+        run: python rochester_temperature_pull.py
+
+      - name: Commit CSV to repo
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add rochester_ny_temps_*.csv
+          git commit -m "Add temperature data pull"
+          git push
